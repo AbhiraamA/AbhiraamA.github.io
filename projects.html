@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>projects — yourname.dev</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,700;1,300;1,400&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue: #5ab4d6;
+    --blue-faint: rgba(90,180,214,0.07);
+    --blue-border: rgba(90,180,214,0.18);
+    --bg: #03080d;
+    --text: #c2dff0;
+    --muted: rgba(90,180,214,0.42);
+    --mono: 'IBM Plex Mono', monospace;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.7;
+    cursor: none;
+    overflow-x: hidden;
+  }
+
+  #cursor {
+    position: fixed;
+    width: 2px;
+    height: 18px;
+    background: var(--blue);
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-1px, -9px);
+    animation: blink 1s step-end infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.15) 2px, rgba(0,0,0,0.15) 4px);
+    pointer-events: none;
+    z-index: 9000;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(90,180,214,0.022) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(90,180,214,0.022) 1px, transparent 1px);
+    background-size: 32px 32px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 16px 36px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--blue-border);
+    background: rgba(3,8,13,0.93);
+    backdrop-filter: blur(6px);
+  }
+  .nav-logo {
+    color: var(--blue);
+    font-weight: 700;
+    font-size: 13px;
+    text-decoration: none;
+  }
+  .nav-logo::before { content: '> '; color: var(--muted); }
+  .nav-links { display: flex; gap: 28px; list-style: none; }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    transition: color 0.15s;
+  }
+  .nav-links a::before { content: './'; opacity: 0.45; }
+  .nav-links a:hover { color: var(--blue); }
+  .nav-links a.active { color: var(--blue); }
+
+  #main {
+    position: relative;
+    z-index: 10;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 0 36px;
+    padding-top: 110px;
+    padding-bottom: 80px;
+    opacity: 0;
+    animation: fadein 0.6s 0.1s ease forwards;
+  }
+  @keyframes fadein { to { opacity: 1; } }
+
+  .page-header {
+    margin-bottom: 56px;
+  }
+
+  .page-label {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .page-label::before { content: '# '; color: var(--blue); }
+
+  .page-title {
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 700;
+    color: var(--blue);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+  }
+
+  .page-sub {
+    font-size: 12px;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  /* Project list */
+  .project-list { display: flex; flex-direction: column; }
+
+  .project-item {
+    border-top: 1px solid var(--blue-border);
+    padding: 32px 0;
+    display: grid;
+    grid-template-columns: 48px 1fr auto;
+    gap: 0 24px;
+    align-items: start;
+    transition: background 0.15s;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.5s ease, transform 0.5s ease, background 0.15s;
+  }
+  .project-item:last-child { border-bottom: 1px solid var(--blue-border); }
+  .project-item.visible { opacity: 1; transform: none; }
+
+  .project-num {
+    font-size: 11px;
+    color: var(--muted);
+    padding-top: 3px;
+    letter-spacing: 0.08em;
+  }
+
+  .project-body { min-width: 0; }
+
+  .project-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--blue);
+    margin-bottom: 10px;
+    letter-spacing: -0.01em;
+  }
+
+  .project-desc {
+    font-size: 12px;
+    color: var(--text);
+    font-weight: 300;
+    line-height: 1.8;
+    margin-bottom: 16px;
+    max-width: 520px;
+  }
+
+  .project-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .stack-tag {
+    font-size: 10px;
+    border: 1px solid var(--blue-border);
+    color: var(--muted);
+    padding: 2px 8px;
+    letter-spacing: 0.06em;
+  }
+
+  .project-links {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-end;
+    padding-top: 4px;
+  }
+  .proj-link {
+    font-size: 11px;
+    color: var(--muted);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.15s;
+    letter-spacing: 0.04em;
+  }
+  .proj-link::after { content: ' →'; }
+  .proj-link:hover { color: var(--blue); }
+
+  footer {
+    padding: 28px 0 0;
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    border-top: 1px solid var(--blue-border);
+    margin-top: 40px;
+  }
+
+  @media (max-width: 560px) {
+    #main { padding: 100px 20px 60px; }
+    nav { padding: 14px 20px; }
+    .nav-links { gap: 16px; }
+    .project-item { grid-template-columns: 36px 1fr; }
+    .project-links { flex-direction: row; grid-column: 2; }
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+
+<nav>
+  <a href="index.html" class="nav-logo">Abhiraam Aremanda</a>
+  <ul class="nav-links">
+    <li><a href="projects.html" class="active">projects</a></li>
+    <li><a href="index.html#contact">contact</a></li>
+  </ul>
+</nav>
+
+<div id="main">
+  <div class="page-header">
+    <div class="page-label">work</div>
+    <div class="page-title">projects</div>
+    <div class="page-sub">// things I've built, trained, shipped, or broken</div>
+  </div>
+
+  <div class="project-list">
+
+    <div class="project-item">
+      <div class="project-num">01</div>
+      <div class="project-body">
+        <div class="project-name">AI Study Budy</div>
+        <div class="project-desc">An Intelligent Study tool that utilizes a structured Knowledge Base to generate adaptive content</div>
+        <div class="project-stack">
+          <span class="stack-tag">Python</span>
+          <span class="stack-tag">FastAPI</span>
+          <span class="stack-tag">PostgresSQL</span>
+          <span class="stack-tag">OpenAI 04-mini </span>
+        </div>
+      </div>
+      <div class="project-links">
+        <a href="#" class="proj-link">github</a>
+      </div>
+    </div>
+
+    <div class="project-item">
+      <div class="project-num">02</div>
+      <div class="project-body">
+        <div class="project-name">Pearson Intern Project</div>
+        <div class="project-desc">Built a dynamic agent generation workflow to automate test script generation</div>
+        <div class="project-stack">
+          <span class="stack-tag">Python</span>
+          <span class="stack-tag">Crew AI</span>
+        </div>
+      </div>
+      <div class="project-links">
+        <a href="#" class="proj-link">github</a>
+      </div>
+    </div>
+
+    <div class="project-item">
+      <div class="project-num">03</div>
+      <div class="project-body">
+        <div class="project-name">The Traveling Tourist Problem</div>
+        <div class="project-desc">1st place for developing a solution based on the TSP to generate itineraries for travelers that emphasize authentic experiences</div>
+        <div class="project-stack">
+          <span class="stack-tag">JavaScript</span>
+          <span class="stack-tag">HTML</span>
+          <span class="stack-tag">CSS</span>
+          <span class="stack-tag">TourPedia-API</span>
+          <span class="stack-tag">Traveling Salesman Problem</span>
+        </div>
+      </div>
+      <div class="project-links">
+        <a href="#" class="proj-link">github</a>
+      </div>
+    </div>
+
+    <div class="project-item">
+      <div class="project-num">04</div>
+      <div class="project-body">
+        <div class="project-name">Milwauke Bucks Hackathon</div>
+        <div class="project-desc">Silver Medal for developing a ticket purchasing propensity model for new ticket plans</div>
+        <div class="project-stack">
+          <span class="stack-tag">Python</span>
+          <span class="stack-tag">scikit-learn</span>
+          <span class="stack-tag">Pandas</span>
+          <span class="stack-tag">Matplotlib</span>
+        </div>
+      </div>
+      <div class="project-links">
+        <a href="#" class="proj-link">github</a>
+      </div>
+    </div>
+
+    <div class="project-item">
+      <div class="project-num">05</div>
+      <div class="project-body">
+        <div class="project-name">EpicHire Intern Project</div>
+        <div class="project-desc">Built a candidate - employer matching engine using jobBERT embeddings</div>
+        <div class="project-stack">
+          <span class="stack-tag">Python</span>
+          <span class="stack-tag">jobBERT</span>
+          <span class="stack-tag">HuggingFace</span>
+        </div>
+      </div>
+      <div class="project-links">
+        <a href="#" class="proj-link">github</a>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span>// AbhiAremanda.dev · <a href="index.html" style="color:var(--muted);text-decoration:none;border-bottom:1px solid var(--blue-border);">← back home</a></span>
+    <span id="footer-time"></span>
+  </footer>
+</div>
+
+<script>
+  const cursor = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+  });
+
+  const items = document.querySelectorAll('.project-item');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  items.forEach((el, i) => {
+    el.style.transitionDelay = (i * 80) + 'ms';
+    obs.observe(el);
+  });
+
+  function ftick() {
+    const now = new Date();
+    document.getElementById('footer-time').textContent =
+      '// ' + now.toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
+  }
+  ftick(); setInterval(ftick, 1000);
+</script>
+</body>
+</html>
