@@ -1,0 +1,27 @@
+<!-- Not on the site. To bring it back, paste this into index.html above the games section
+     and add a Projects link to both menus. The floating objects are still in src/items.js. -->
+
+<!-- data-item picks the floating object: map, bill, ball or book (see src/items.js). -->
+<section id="projects" class="scene pin" data-scene="projects">
+  <div class="panel">
+    <h2>Projects</h2>
+    <ol class="list">
+      <li data-item="map">
+        <button><b>codemap</b><span>See code while it runs</span></button>
+        <div class="more"><div><p>Start any project with it and watch a request travel through every function, across languages, in your terminal. Open source, in Python.</p><p><a href="https://github.com/AbhiraamA/codemap">Code on GitHub</a></p></div></div>
+      </li>
+      <li data-item="bill">
+        <button><b>Ayus</b><span>Medical bill checker</span></button>
+        <div class="more"><div><p>Reads a medical bill, finds overcharges and drafts the dispute. A rules engine has to confirm every claim first. React, FastAPI and AWS.</p></div></div>
+      </li>
+      <li data-item="ball">
+        <button><b>Pitch caller</b><span>Reinforcement learning</span></button>
+        <div class="more"><div><p>An agent that learned to call pitches from 1.45 million real ones. It lands within 0.021 runs per at-bat of perfect play. Picking at random misses by 0.072.</p></div></div>
+      </li>
+      <li data-item="book">
+        <button><b>AI Study Buddy</b><span>Practice question writer</span></button>
+        <div class="more"><div><p>Writes practice questions matched to each course and difficulty, for a UNC site with over 2,500 students. FastAPI on Kubernetes.</p></div></div>
+      </li>
+    </ol>
+  </div>
+</section>

@@ -1,0 +1,3 @@
+// Made by tools/fit-passing.mjs. One weight per number returned by features() in passing.js.
+export const WEIGHTS = [0.9809, 0.2308, 0.1082, 0.4289, -0.1348, 0.0337, -0.5766, 0.2935, -1.1582, 0.0942, 0.1492];
+export const REPORT = {"trained":40000,"tested":10000,"catchRate":0.5,"brier":0.1839,"brierGuessingAverage":0.25,"auc":0.785,"calibration":[{"said":0.174,"caught":0.214,"throws":528},{"said":0.25,"caught":0.266,"throws":2260},{"said":0.346,"caught":0.293,"throws":1798},{"said":0.447,"caught":0.377,"throws":1086},{"said":0.551,"caught":0.561,"throws":849},{"said":0.65,"caught":0.697,"throws":834},{"said":0.751,"caught":0.796,"throws":732},{"said":0.851,"caught":0.885,"throws":866},{"said":0.929,"caught":0.921,"throws":1047}]};

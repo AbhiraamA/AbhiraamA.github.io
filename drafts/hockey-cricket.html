@@ -1,0 +1,24 @@
+<!-- Hockey and cricket, cut in December 2026. Their code is hockey.js and cricket.js in this folder.
+     They were wired into src/main.js and src/world.js the same way football is. -->
+      <button data-game="hockey" aria-pressed="false">Hockey</button>
+      <button data-game="cricket" aria-pressed="false">Cricket</button>
+    <div class="game" data-panel="hockey" hidden>
+      <p>You’re in goal for Carolina. Slide across and stop everything. Three goals against and you’re pulled.</p>
+      <button class="go" data-start="hockey">Face Shots</button>
+      <dl class="readout">
+        <div><dt>Last game</dt><dd data-last="hockey">None yet</dd></div>
+        <div><dt>Best game</dt><dd data-best="hockey">None yet</dd></div>
+      </dl>
+      <p class="note keys">Move the mouse, or use the arrow keys.</p>
+      <p class="note touch">Drag to slide.</p>
+    </div>
+    <div class="game" data-panel="cricket" hidden>
+      <p>Swing just as the ball reaches you. Perfect timing is a six. You get one wicket.</p>
+      <button class="go" data-start="cricket">Start Innings</button>
+      <dl class="readout">
+        <div><dt>Last innings</dt><dd data-last="cricket">None yet</dd></div>
+        <div><dt>Best innings</dt><dd data-best="cricket">None yet</dd></div>
+      </dl>
+      <p class="note keys">Space or click to swing. Watch for swing, spin and slower balls.</p>
+      <p class="note touch">Tap to swing. Watch for swing, spin and slower balls.</p>
+    </div>

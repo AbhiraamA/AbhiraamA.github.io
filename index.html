@@ -1,329 +1,224 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>abhiraam@portfolio ~ </title>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,700;1,300;1,400&display=swap" rel="stylesheet" />
-<style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-  :root {
-    --blue: #5ab4d6;
-    --blue-faint: rgba(90,180,214,0.07);
-    --blue-border: rgba(90,180,214,0.18);
-    --bg: #03080d;
-    --win-bg: #070f16;
-    --titlebar: #0b1822;
-    --text: #c2dff0;
-    --muted: rgba(90,180,214,0.42);
-    --mono: 'IBM Plex Mono', monospace;
-  }
-
-  html, body { height: 100%; background: #01050a; }
-
-  body {
-    font-family: var(--mono);
-    font-size: 13px;
-    line-height: 1.7;
-    cursor: none;
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-    padding: 32px 16px 48px;
-    min-height: 100vh;
-    background-image:
-      linear-gradient(rgba(90,180,214,0.015) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(90,180,214,0.015) 1px, transparent 1px);
-    background-size: 40px 40px;
-  }
-
-  #cursor {
-    position: fixed;
-    width: 2px;
-    height: 18px;
-    background: var(--blue);
-    pointer-events: none;
-    z-index: 9999;
-    transform: translate(-1px, -9px);
-    animation: blink 1s step-end infinite;
-  }
-  @keyframes blink { 50% { opacity: 0; } }
-
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.1) 2px, rgba(0,0,0,0.1) 4px);
-    pointer-events: none;
-    z-index: 9000;
-  }
-
-  .terminal-window {
-    width: 100%;
-    max-width: 820px;
-    border: 1px solid var(--blue-border);
-    border-radius: 10px;
-    overflow: hidden;
-    box-shadow:
-      0 0 0 1px rgba(90,180,214,0.08),
-      0 32px 80px rgba(0,0,0,0.7),
-      0 0 60px rgba(90,180,214,0.04);
-    position: relative;
-    z-index: 10;
-  }
-
-  .title-bar {
-    background: var(--titlebar);
-    border-bottom: 1px solid var(--blue-border);
-    padding: 11px 16px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    user-select: none;
-  }
-  .dots { display: flex; gap: 7px; flex-shrink: 0; }
-  .dot { width: 12px; height: 12px; border-radius: 50%; }
-  .dot.close { background: #3a1a1a; border: 1px solid #5a2a2a; }
-  .dot.min   { background: #2a2a1a; border: 1px solid #4a4a2a; }
-  .dot.max   { background: #1a2a1a; border: 1px solid #2a4a2a; }
-  .title-bar:hover .dot.close { background: #c0392b; border-color: #e74c3c; }
-  .title-bar:hover .dot.min   { background: #d4ac0d; border-color: #f1c40f; }
-  .title-bar:hover .dot.max   { background: #1e8449; border-color: #27ae60; }
-  .title-text { flex: 1; text-align: center; font-size: 12px; color: var(--muted); letter-spacing: 0.04em; }
-  .title-text .cwd { color: var(--blue); }
-  .title-right { width: 52px; flex-shrink: 0; font-size: 10px; color: var(--muted); text-align: right; letter-spacing: 0.04em; }
-
-  .terminal-body {
-    background: var(--win-bg);
-    padding: 28px 32px 36px;
-    min-height: 500px;
-    overflow-y: auto;
-    max-height: 90vh;
-  }
-
-  #boot.out { display: none; }
-  .shell-session { display: none; }
-  .shell-session.visible { display: block; }
-
-  .cmd-line {
-    display: flex;
-    align-items: baseline;
-    margin-bottom: 6px;
-    margin-top: 24px;
-  }
-  .cmd-line:first-child { margin-top: 0; }
-
-  .ps1-user  { color: var(--blue); font-weight: 700; }
-  .ps1-at    { color: var(--muted); }
-  .ps1-host  { color: var(--blue); font-weight: 700; }
-  .ps1-sep   { color: var(--muted); }
-  .ps1-path  { color: var(--muted); }
-  .ps1-dollar{ color: var(--text); margin: 0 8px; }
-  .ps1-cmd   { color: var(--text); }
-  .ps1-arg   { color: var(--blue); margin-left: 6px; }
-
-  .output { margin-bottom: 4px; color: var(--text); }
-
-  .whoami-name {
-    font-size: clamp(36px, 6vw, 64px);
-    font-weight: 700;
-    color: var(--blue);
-    line-height: 0.95;
-    letter-spacing: -0.02em;
-    margin-bottom: 10px;
-  }
-  .whoami-role { font-size: 13px; color: var(--text); font-weight: 300; margin-bottom: 4px; }
-  .whoami-role .acc { color: var(--blue); }
-  .whoami-tag { font-size: 11px; color: var(--muted); font-style: italic; margin-bottom: 20px; }
-
-  .env-table { display: flex; flex-direction: column; gap: 2px; margin-bottom: 4px; }
-  .env-row { display: flex; font-size: 12px; }
-  .env-key { color: var(--muted); min-width: 130px; }
-  .env-eq  { color: var(--muted); margin-right: 6px; }
-  .env-val { color: var(--blue); }
-
-  .ls-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 4px 24px; }
-  .ls-item { font-size: 12px; }
-  .ls-item a { color: var(--blue); text-decoration: none; transition: opacity 0.15s; }
-  .ls-item a::before { content: '📁 '; font-size: 11px; }
-  .ls-item a:hover { opacity: 0.7; }
-
-  /* contact links (github/linkedin only) */
-  .contact-rows { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
-  .contact-row { display: flex; align-items: center; gap: 16px; font-size: 12px; }
-  .contact-row .ck { color: var(--muted); min-width: 80px; font-size: 11px; }
-  .contact-row a { color: var(--blue); text-decoration: none; border-bottom: 1px solid var(--blue-border); transition: border-color 0.15s; }
-  .contact-row a:hover { border-color: var(--blue); }
-
-  .prompt-line { display: flex; align-items: baseline; margin-top: 28px; }
-  .prompt-cursor {
-    display: inline-block;
-    width: 8px; height: 14px;
-    background: var(--blue);
-    margin-left: 8px;
-    vertical-align: middle;
-    animation: blink 1s step-end infinite;
-  }
-
-  .bl { font-size: 12px; opacity: 0; animation: show 0.01s forwards; }
-  .bl.d { color: var(--muted); }
-  .bl.b { color: var(--blue); font-weight: 700; }
-  @keyframes show { to { opacity: 1; } }
-
-  #uptime-val { color: var(--blue); }
-
-  @media (max-width: 600px) {
-    body { padding: 0; align-items: stretch; }
-    .terminal-window { border-radius: 0; border-left: none; border-right: none; max-width: 100%; }
-    .terminal-body { padding: 20px 18px 28px; max-height: none; }
-    .timeline-wrap { margin: 0 -18px; }
-  }
-</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abhiraam Aremanda</title>
+<meta name="claude:search" content="The island follows the visitor's time of day and weather. Personal site of Abhiraam Aremanda, a UNC Chapel Hill student interested in agents, ML, predictions and sports. A low-poly island drawn like a late-90s console game sits beside minimal pixel text; scrolling flies the camera between education, jobs and a lab where a trained AI plays a football game live, then three playable mini games: a quarterback drive with a catch probability model, a pitch lab, and free kicks against a keeper that learns. Also a retro game portfolio or developer resume site.">
+<meta name="description" content="Abhiraam Aremanda. Interested in agents, ML, predictions and sports. Education, work and a machine learning lab.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('js')</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js"}}</script>
 </head>
 <body>
 
-<div id="cursor"></div>
+<canvas id="world" aria-hidden="true"></canvas>
 
-<div class="terminal-window">
-  <div class="title-bar">
-    <div class="dots">
-      <div class="dot close"></div>
-      <div class="dot min"></div>
-      <div class="dot max"></div>
-    </div>
-    <div class="title-text">
-      <span class="cwd">abhiraam</span>@portfolio — <span class="cwd">~</span> — 120×40
-    </div>
-    <div class="title-right" id="clock">--:--</div>
+<header>
+  <a class="home" href="#top">Abhiraam Aremanda</a>
+  <nav aria-label="Sections">
+    <a href="#education">Education</a>
+    <a href="#work">Work</a>
+    <a href="#things">Things</a>
+    <a href="#games">Games</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main>
+
+<section id="top" class="scene" data-scene="hero">
+  <div class="panel">
+    <h1>Abhiraam<br>Aremanda</h1>
+    <p class="lead">Interested in agents, ML, predictions and sports.</p>
+    <nav class="menu" aria-label="Start">
+      <a href="#education">Education</a>
+      <a href="#work">Work</a>
+      <a href="#things">Things</a>
+      <a href="#contact">Contact</a>
+    </nav>
   </div>
+</section>
 
-  <div class="terminal-body">
+<section id="education" class="scene" data-scene="education">
+  <div class="panel">
+    <h2>Education</h2>
+    <p class="school"><b>UNC Chapel Hill</b><time>May 2027</time></p>
+    <ul class="facts">
+      <li>B.S. Computer Science</li>
+      <li>B.S. Statistics</li>
+      <li>Student Ambassador, Computer Science Department</li>
+    </ul>
+  </div>
+</section>
 
-    <div id="boot"><div id="boot-lines"></div></div>
+<!-- To add a job, copy one <li>. data-place picks the spot on the island:
+     office, pitch, library, medicine, house, ballpark, market or gridiron (see src/island.js). -->
+<section id="work" class="scene pin" data-scene="work">
+  <div class="panel">
+    <h2>Work</h2>
+    <ol class="list">
+      <li data-place="office">
+        <button><b>Apple</b><time>May – Aug 2026</time></button>
+        <div class="more"><div><p class="role">Software Engineer Intern</p><p>AI agent evaluation and optimization</p></div></div>
+      </li>
+      <li data-place="ballpark">
+        <button><b>UNC Baseball</b><time>Sep 2024 – Aug 2026</time></button>
+        <div class="more"><div><p class="role">Data Scientist</p><p>Fielding and positioning</p></div></div>
+      </li>
+      <li data-place="pitch">
+        <button><b>New York Red Bulls</b><time>Sep – Nov 2025</time></button>
+        <div class="more"><div><p class="role">Data Science Intern</p><p>Scouting and player evaluation</p></div></div>
+      </li>
+      <li data-place="library">
+        <button><b>Pearson</b><time>Jun – Aug 2025</time></button>
+        <div class="more"><div><p class="role">Software Engineer Intern</p><p>Generative AI agents</p></div></div>
+      </li>
+      <li data-place="medicine">
+        <button><b>UNC School of Medicine</b><time>Jul 2024 – Jun 2025</time></button>
+        <div class="more"><div><p class="role">Machine Learning Intern</p><p>4D image processing and classification</p></div></div>
+      </li>
+      <li data-place="house">
+        <button><b>EpicHire</b><time>Sep – Dec 2024</time></button>
+        <div class="more"><div><p class="role">Intern</p><p>Recommendation systems</p></div></div>
+      </li>
+      <li data-place="market">
+        <button><b>Apna Bazar</b></button>
+      </li>
+    </ol>
+  </div>
+</section>
 
-    <div class="shell-session" id="session">
+<section id="things" class="scene" data-scene="lab">
+  <div class="panel">
+    <h2>Things</h2>
+    <p id="ai-say">I trained a neural network to play House Call, a football game I built. This is it playing live, right now.</p>
+    <div class="stages" role="group" aria-label="How much practice the AI has had"></div>
+    <figure>
+      <svg id="curve" viewBox="0 0 460 190" role="img" aria-labelledby="curve-note"></svg>
+      <figcaption id="curve-note"></figcaption>
+    </figure>
+    <!-- When House Call is live, put its address here and uncomment:
+    <a class="go" href="https://YOUR-HOUSE-CALL-LINK">Play House Call</a>
+    -->
+    <details>
+      <summary>How it works</summary>
+      <p id="ai-how"></p>
+      <!-- Once the AI code is on GitHub, check this address and uncomment:
+      <p><a href="https://github.com/AbhiraamA/house-call-ai">See the code</a></p>
+      -->
+    </details>
+  </div>
+</section>
 
-      <!-- whoami -->
-      <div class="cmd-line">
-        <span class="ps1-user">abhiraam</span><span class="ps1-at">@</span><span class="ps1-host">portfolio</span><span class="ps1-sep">:</span><span class="ps1-path">~</span><span class="ps1-dollar">$</span>
-        <span class="ps1-cmd">whoami</span>
-      </div>
-      <div class="output">
-        <div class="whoami-name">Abhiraam<br>Aremanda</div>
-        <div class="whoami-role"><span class="acc">Data Scientist</span> · Software Engineer</div>
-        <div class="whoami-tag">// building systems that learn, scale, and don't break</div>
-      </div>
+<section id="games" class="scene" data-scene="sports">
+  <div class="panel">
+    <h2>Games</h2>
+    <p class="flat-only">These need 3D graphics, which aren’t available in this browser.</p>
+    <ul class="shelf">
+      <li><button data-game="football"><b>Quarterback</b><span>A model grades every throw</span></button></li>
+      <li><button data-game="baseball"><b>Pitch Lab</b><span>What spin does to a baseball</span></button></li>
+      <li><button data-game="soccer"><b>Free Kicks</b><span>A keeper that learns you</span></button></li>
+    </ul>
+    <button class="back" id="shelf-back" hidden>All games</button>
 
-      <!-- printenv -->
-      <div class="cmd-line">
-        <span class="ps1-user">abhiraam</span><span class="ps1-at">@</span><span class="ps1-host">portfolio</span><span class="ps1-sep">:</span><span class="ps1-path">~</span><span class="ps1-dollar">$</span>
-        <span class="ps1-cmd">printenv</span>
-      </div>
-      <div class="output">
-        <div class="env-table">
-          <div class="env-row"><span class="env-key">LOCATION</span><span class="env-eq">=</span><span class="env-val">Chapel Hill, NC</span></div>
-          <div class="env-row"><span class="env-key">STATUS</span><span class="env-eq">=</span><span class="env-val">Incoming @ Apple</span></div>
-          <div class="env-row"><span class="env-key">FOCUS</span><span class="env-eq">=</span><span class="env-val">ML · Agents · Analytics</span></div>
-          <div class="env-row"><span class="env-key">PREV_ROLES</span><span class="env-eq">=</span><span class="env-val">UNC Baseball · NY Red Bulls · Pearson · UNC Med School</span></div>
-          <div class="env-row"><span class="env-key">UPTIME</span><span class="env-eq">=</span><span id="uptime-val">00:00:00</span></div>
-        </div>
-      </div>
-
-      <!-- ls projects -->
-      <div class="cmd-line">
-        <span class="ps1-user">abhiraam</span><span class="ps1-at">@</span><span class="ps1-host">portfolio</span><span class="ps1-sep">:</span><span class="ps1-path">~</span><span class="ps1-dollar">$</span>
-        <span class="ps1-cmd">ls</span><span class="ps1-arg">projects/</span>
-      </div>
-      <div class="output">
-        <div class="ls-grid">
-          <div class="ls-item"><a href="projects.html">AI Study Buddy</a></div>
-          <div class="ls-item"><a href="projects.html">Pearson QE Agent</a></div>
-          <div class="ls-item"><a href="projects.html">The Traveling Tourist Problem</a></div>
-        </div>
-        <div style="margin-top:8px;font-size:11px;color:var(--muted);">// <a href="projects.html" style="color:var(--blue);text-decoration:none;border-bottom:1px solid var(--blue-border);">click this link to see project details</a></div>
-      </div>
-
-      <!-- cat contact — github + linkedin only -->
-      <div class="cmd-line">
-        <span class="ps1-user">abhiraam</span><span class="ps1-at">@</span><span class="ps1-host">portfolio</span><span class="ps1-sep">:</span><span class="ps1-path">~</span><span class="ps1-dollar">$</span>
-        <span class="ps1-cmd">cat</span><span class="ps1-arg">contact.txt</span>
-      </div>
-      <div class="output">
-        <div class="contact-rows">
-          <div class="contact-row"><span class="ck">email</span><a href="mailto:abhiraam@unc.edu">abhiraam@unc.edu</a></div>
-          <div class="contact-row"><span class="ck">github</span><a href="https://github.com/AbhiraamA" target="_blank">github.com/AbhiraamA</a></div>
-          <div class="contact-row"><span class="ck">linkedin</span><a href="https://www.linkedin.com/in/abhiraam-aremanda/" target="_blank">linkedin.com/in/abhiraam-aremanda</a></div>
-        </div>
-      </div>
-
-      <!-- blinking prompt -->
-      <div class="prompt-line">
-        <span class="ps1-user">abhiraam</span><span class="ps1-at">@</span><span class="ps1-host">portfolio</span><span class="ps1-sep">:</span><span class="ps1-path">~</span><span class="ps1-dollar">$</span>
-        <span class="prompt-cursor"></span>
-      </div>
-
+    <div class="game" data-panel="football" hidden>
+      <p>Read the coverage and throw before the pocket collapses. After each throw, a model shows how open every receiver was.</p>
+      <button class="go" data-start="football">Start Drive</button>
+      <dl class="readout">
+        <div><dt>Last drive</dt><dd data-last="football">None yet</dd></div>
+        <div><dt>Best drive</dt><dd data-best="football">None yet</dd></div>
+        <div><dt>Catches</dt><dd id="q-caught">None yet</dd></div>
+        <div><dt>Found the open man</dt><dd id="q-open">None yet</dd></div>
+      </dl>
+      <p class="note keys">Press 1 to 4, or click a receiver.</p>
+      <p class="note touch">Tap a receiver to throw.</p>
+      <details>
+        <summary>How it knows who’s open</summary>
+        <p id="q-how"></p>
+        <svg id="q-chart" viewBox="0 0 300 172" role="img" aria-label="Predicted catch chance against how often throws were caught"></svg>
+      </details>
     </div>
+
+    <div class="game" data-panel="baseball" hidden>
+      <div class="pitches" role="group" aria-label="Pitches">
+        <button data-pitch="fastball" aria-pressed="true">4-Seam</button>
+        <button data-pitch="sinker" aria-pressed="false">Sinker</button>
+        <button data-pitch="cutter" aria-pressed="false">Cutter</button>
+        <button data-pitch="slider" aria-pressed="false">Slider</button>
+        <button data-pitch="sweeper" aria-pressed="false">Sweeper</button>
+        <button data-pitch="curveball" aria-pressed="false">Curve</button>
+        <button data-pitch="changeup" aria-pressed="false">Change</button>
+        <button data-pitch="splitter" aria-pressed="false">Splitter</button>
+      </div>
+      <p id="r-why"></p>
+      <div class="lab">
+        <svg id="moves" viewBox="0 0 180 180" role="img" aria-label="Movement of each pitch, seen by the catcher. The filled dot is the pitch you picked."></svg>
+        <dl class="readout">
+          <div><dt>Speed</dt><dd id="r-speed"></dd></div>
+          <div><dt>Spin</dt><dd id="r-spin"></dd></div>
+          <div><dt>Vertical</dt><dd id="r-up"></dd></div>
+          <div><dt>Sideways</dt><dd id="r-across"></dd></div>
+          <div><dt>To plate</dt><dd id="r-time"></dd></div>
+        </dl>
+      </div>
+      <details>
+        <summary>What makes a pitch valuable?</summary>
+        <p><b>Speed</b> cuts the time to decide. <b>Spin</b> creates movement. <b>Vertical</b> is how far spin lifts or drags the ball compared with gravity alone. <b>Sideways</b> is its run or sweep.</p>
+        <p>Teams add it up as <b>run value</b>: how many runs a pitch saves or costs, given the count, outs and runners.</p>
+      </details>
+      <p class="note">Pick a spot in the strike zone to aim. Grey dots show the pitch with no spin. Typical big-league numbers, right-handed pitcher.</p>
+    </div>
+
+    <div class="game" data-panel="soccer" hidden>
+      <p>This keeper learns where you shoot. The redder a zone, the more he expects it. Can you stay unpredictable?</p>
+      <button class="go" id="shoot">Shoot</button>
+      <dl class="readout">
+        <div><dt>He expects</dt><dd id="s-guess">No idea yet</dd></div>
+        <div><dt>Guessed your side</dt><dd id="s-read">0 of 0</dd></div>
+        <div><dt>Goals in a row</dt><dd><span id="s-now">0</span>, best <span id="s-best">0</span></dd></div>
+      </dl>
+      <p class="note" id="s-say" aria-live="polite"><span class="keys">Click the goal, or aim with the arrow keys after pressing Shoot.</span><span class="touch">Tap the goal to shoot.</span></p>
+      <details>
+        <summary>How he learns</summary>
+        <p>He starts with equal odds on six zones and updates them after every shot, both overall and by what you did last time. Older shots fade. He leans toward the likeliest side, with some randomness so you can’t learn him back.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="scene" data-scene="contact">
+  <div class="panel">
+    <h2>Find Me</h2>
+    <ul class="links">
+      <li><a href="https://github.com/AbhiraamA">GitHub</a></li>
+      <li><a href="https://linkedin.com/in/abhiraam-aremanda">LinkedIn</a></li>
+      <li><a href="https://x.com/abhidontnoball">X</a></li>
+      <!-- Put resume.pdf next to this file, then uncomment: <li><a href="resume.pdf">Résumé</a></li> -->
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<!-- Shown only while a full-screen game is running -->
+<div id="hud" hidden>
+  <p class="score"><strong id="h-score">0</strong> <span id="h-unit"></span></p>
+  <p class="spin"><span id="h-text"></span><i id="h-bar"><i id="h-charge"></i></i></p>
+  <button id="quit">Quit</button>
+  <p id="h-flash" aria-live="polite"></p>
+  <div id="over" hidden>
+    <p id="o-title"></p>
+    <p id="o-text"></p>
+    <p id="o-note" hidden></p>
+    <button class="go" id="again">Run It Back</button>
+    <button id="done">Done</button>
   </div>
 </div>
 
-<script>
-  const cursor = document.getElementById('cursor');
-  document.addEventListener('mousemove', e => {
-    cursor.style.left = e.clientX + 'px';
-    cursor.style.top = e.clientY + 'px';
-  });
-
-  function updateClock() {
-    const n = new Date();
-    document.getElementById('clock').textContent =
-      String(n.getHours()).padStart(2,'0') + ':' + String(n.getMinutes()).padStart(2,'0');
-  }
-  updateClock(); setInterval(updateClock, 10000);
-
-  const lines = [
-    { t: 'Last login: ' + new Date().toDateString() + ' on ttys001', c: 'd', d: 0 },
-    { t: '', c: 'd', d: 80 },
-    { t: 'portfolio-linux v6.1.0 (abhiraam@portfolio)', c: 'd', d: 160 },
-    { t: 'Kernel 6.1.0-aremanda #1 SMP', c: 'd', d: 260 },
-    { t: '', c: 'd', d: 340 },
-    { t: '[  0.000] Initializing runtime...', c: 'd', d: 420 },
-    { t: '[  0.312] Mounting /home/abhiraam...', c: 'd', d: 540 },
-    { t: '[  0.698] Network: UP', c: 'd', d: 650 },
-    { t: '[  0.991] CUDA 12.1 — ML runtime ready', c: 'b', d: 760 },
-    { t: '[  1.204] All systems nominal.', c: 'd', d: 880 },
-    { t: '', c: 'd', d: 980 },
-  ];
-
-  const bc = document.getElementById('boot-lines');
-  let done = false;
-  lines.forEach(({ t, c, d }) => setTimeout(() => {
-    const el = document.createElement('div');
-    el.className = 'bl ' + c;
-    el.textContent = t;
-    bc.appendChild(el);
-  }, d));
-
-  function dismiss() {
-    if (done) return;
-    done = true;
-    document.getElementById('boot').classList.add('out');
-    document.getElementById('session').classList.add('visible');
-  }
-  setTimeout(dismiss, 1600);
-  document.addEventListener('keydown', dismiss);
-  document.addEventListener('click', dismiss);
-
-  const t0 = Date.now();
-  function tick() {
-    const s = Math.floor((Date.now() - t0) / 1000);
-    const h = String(Math.floor(s / 3600)).padStart(2,'0');
-    const m = String(Math.floor((s % 3600) / 60)).padStart(2,'0');
-    const sc = String(s % 60).padStart(2,'0');
-    document.getElementById('uptime-val').textContent = h + ':' + m + ':' + sc;
-  }
-  tick(); setInterval(tick, 1000);
-
-</script>
+<script type="module" src="src/main.js"></script>
 </body>
 </html>
